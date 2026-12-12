@@ -1,0 +1,42 @@
+{
+  "seed": 20261212,
+  "requests": 2000,
+  "success_definition": "served representation fits hard max_bytes AND estimated latency fits hard max_latency_ms AND quality >= hard quality_floor; identical for fixed-full, fixed-lite and barter",
+  "workload": {
+    "full_bytes": "log-uniform 20 KB .. 2 MB",
+    "bandwidth_kbps": "56 kbps .. 20 Mbps, weighted toward constrained links",
+    "max_bytes": "2% .. 120% of full size",
+    "max_latency_ms": "log-uniform 200 ms .. 8 s",
+    "quality_floor": "one of 0.10/0.30/0.50/0.60/0.80/0.95, weighted",
+    "barter_soft_ask": "60% of hard bytes, 70% of hard latency, floor + 0.2"
+  },
+  "contenders": {
+    "fixed-full": {
+      "requests": 2000,
+      "successes": 132,
+      "success_rate": 0.066,
+      "mean_quality": 1.0,
+      "mean_bytes": 235867.0,
+      "mean_bytes_all": 440082.8,
+      "mean_rounds": 0.0
+    },
+    "fixed-lite": {
+      "requests": 2000,
+      "successes": 643,
+      "success_rate": 0.3215,
+      "mean_quality": 0.65,
+      "mean_bytes": 90116.0,
+      "mean_bytes_all": 154029.5,
+      "mean_rounds": 0.0
+    },
+    "barter": {
+      "requests": 2000,
+      "successes": 969,
+      "success_rate": 0.4845,
+      "mean_quality": 0.5543,
+      "mean_bytes": 73614.6,
+      "mean_bytes_all": 35666.3,
+      "mean_rounds": 5.003
+    }
+  }
+}
