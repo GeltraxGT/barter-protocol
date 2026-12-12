@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barter Protocol — every request negotiates</title>
+<meta name="description" content="Interactive demo: a client and server haggle over bytes, latency and quality until they agree on a representation — or reach an honest no-deal.">
+<link rel="stylesheet" href="barter.css">
+</head>
+<body>
+<header class="site-header">
+  <h1>Barter Protocol</h1>
+  <p class="tagline">Every request negotiates. The client offers a budget —
+  bytes, latency, quality floor — the server counter-offers a representation,
+  and an agreement is struck per request. Adaptive degradation instead of errors.</p>
+  <p class="simulation-note"><strong>Labelled simulation:</strong> the haggling
+  below runs in your browser and mirrors the reference core's ladder, utility
+  functions, Nash-product selection and concession rules (see SPEC.md).
+  It is a simulation, not a live server.</p>
+</header>
+
+<div id="loading-state" class="loading-state" role="status">
+  <p>Loading the negotiation demo…</p>
+</div>
+<noscript>
+  <p class="noscript-note">This demo needs JavaScript to simulate the haggle.
+  The protocol itself is specified in SPEC.md in the repository.</p>
+</noscript>
+
+<main id="app" hidden>
+  <section class="controls" aria-labelledby="controls-heading">
+    <h2 id="controls-heading">Your constraints</h2>
+    <p class="controls-intro">Set the hard limits. The client's opening ask is
+    stricter (60% of the byte budget, 70% of the latency cap, quality floor
+    +0.20); concessions move halfway toward the hard limits and never past them.</p>
+
+    <div class="control">
+      <label for="resource-size">Resource size (full representation)</label>
+      <input type="range" id="resource-size" min="50000" max="2000000" step="10000" value="800000">
+      <output id="resource-size-value" for="resource-size">800,000 bytes</output>
+    </div>
+
+    <div class="control">
+      <label for="max-bytes">Max bytes (hard budget)</label>
+      <input type="range" id="max-bytes" min="10000" max="1500000" step="10000" value="300000">
+      <output id="max-bytes-value" for="max-bytes">300,000 bytes</output>
+    </div>
+
+    <div class="control">
+      <label for="bandwidth">Bandwidth</label>
+      <input type="range" id="bandwidth" min="64" max="10000" step="64" value="512">
+      <output id="bandwidth-value" for="bandwidth">512 kbps</output>
+    </div>
+
+    <div class="control">
+      <label for="max-latency">Max latency (hard cap)</label>
+      <input type="range" id="max-latency" min="200" max="10000" step="100" value="3000">
+      <output id="max-latency-value" for="max-latency">3,000 ms</output>
+    </div>
+
+    <div class="control">
+      <label for="quality-floor">Quality floor (hard minimum)</label>
+      <input type="range" id="quality-floor" min="0" max="1" step="0.05" value="0.3">
+      <output id="quality-floor-value" for="quality-floor">0.30</output>
+    </div>
+
+    <button type="button" id="run-negotiation">Run negotiation</button>
+    <p class="ladder-note">Ladder: full (quality 1.00, 100% of bytes) ·
+    lite (0.65, 35%) · text (0.35, 8%) · deferred (0.15, 1%).</p>
+  </section>
+
+  <section class="arena" aria-labelledby="arena-heading">
+    <h2 id="arena-heading">The haggle</h2>
+    <div class="panels">
+      <div class="panel panel-client" id="client-panel">
+        <h3>Client</h3>
+        <p class="panel-role">Offers a budget, concedes toward hard limits.</p>
+        <ul class="panel-events" id="client-events"></ul>
+      </div>
+      <div class="panel panel-server" id="server-panel">
+        <h3>Server</h3>
+        <p class="panel-role">Counters with the feasible rung that maximises
+        the Nash product of both utilities.</p>
+        <ul class="panel-events" id="server-events"></ul>
+      </div>
+    </div>
+
+    <div id="outcome-banner" class="outcome-banner" role="status" aria-live="polite">
+      <p>Set your constraints and press <strong>Run negotiation</strong>.</p>
+    </div>
+
+    <h3>Transcript</h3>
+    <ol id="transcript-list" class="transcript-list" aria-live="polite"></ol>
+  </section>
+
+  <section class="benchmark" aria-labelledby="benchmark-heading">
+    <h2 id="benchmark-heading">Benchmark</h2>
+    <p>Constrained-bandwidth simulation: fixed-full vs fixed-lite vs barter,
+    one identical success definition (served within hard bytes, hard latency
+    and quality floor).</p>
+    <p id="benchmark-status" role="status">Loading benchmark results…</p>
+    <table id="benchmark-table" hidden>
+      <caption>Benchmark results by contender</caption>
+      <thead>
+        <tr>
+          <th scope="col">Contender</th>
+          <th scope="col">Success rate</th>
+          <th scope="col">Mean quality (successes)</th>
+          <th scope="col">Mean bytes (successes)</th>
+          <th scope="col">Mean rounds</th>
+        </tr>
+      </thead>
+      <tbody id="benchmark-body"></tbody>
+    </table>
+  </section>
+
+  <footer class="site-footer">
+    <p>Honest limits: the utility model is a toy, latency is estimated not
+    measured, and the reference implementation runs on localhost.
+    See SPEC.md section 10.</p>
+  </footer>
+</main>
+
+<script src="barter.js"></script>
+</body>
+</html>
